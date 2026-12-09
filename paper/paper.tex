@@ -1,0 +1,555 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,graphicx,xcolor,microtype}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\Tr}{\operatorname{Tr}}
+
+\title{\bfseries Continuous-Measure Variational Resolution of Hunter's Conjecture, Exact Odd-Dimension Spherical Minima ($n=3$ and Degree $4$), and the Universal $\frac{20k(k-1)}{9n^3}$ Parity-Defect Law}
+\author{Eriksson Lab\thanks{Correspondence: \texttt{research@airr.science}. Code, Lean~4.36.0 formalization, and zero-float rational certificates: \url{https://github.com/lluiseriksson/hunter-conjecture-continuous-measure-odd-n}.}}
+\date{December 9, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $h_{2k}(a_1,\dots,a_n)=\sum_{1\le i_1\le\dots\le i_{2k}\le n} a_{i_1}\cdots a_{i_{2k}}$ be the complete homogeneous symmetric polynomial of even degree $2k$ on the unit sphere $S^{n-1}\subset\R^n$. In 1977, D.~B.~Hunter proved that $h_{2k}$ is strictly positive on $S^{n-1}$ and conjectured that for even $n=2r$ its global minimum is uniquely attained at the balanced half-plus/half-minus vector $\frac{1}{\sqrt{2r}}(1^r,(-1)^r)$, a problem recently resolved for even $n$ by Brazitikos and Pandis (\texttt{arXiv:2512.12254}) while leaving odd dimensions $n=2r+1$ open. We introduce a continuous-measure variational framework $\mathcal{H}_{2k}(\mu) := [x^{2k}]\exp\!\left(-\int_{\R}\ln(1-tx)\,d\mu(t)\right)$ over positive Borel measures $\mu$ of mass $n$ and unit second moment, and establish five main theorems:
+\begin{enumerate}\setlength\itemsep{1pt}
+\item \textbf{Universal Continuous-Measure Hunter Theorem (all real $n>0$, all $k\ge 2$):} $\mathcal{H}_{2k}(\mu)\ge \frac{1}{n^k}\binom{n/2+k-1}{k}$ with unique equality at $\mu^*=\frac{n}{2}\delta_{1/\sqrt{n}}+\frac{n}{2}\delta_{-1/\sqrt{n}}$, yielding an independent one-page variational proof of Hunter's conjecture for all even $n$ and a strict universal lower bound for all odd $n=2r+1$.
+\item \textbf{Universal Balance Monotonicity of Two-Value Minima (all real $\alpha>\beta>0$, all $k\ge 2$):} The optimal two-value functional $\mathcal{M}(\alpha,n-\alpha)$ is strictly increasing on $[n/2,n)$, proved via an exact Envelope Integral Law $D_+\mathcal{M}(\alpha)=\min_{t_*}\int_{-v}^u \Phi(t)\,dt>0$, a four-line generating-function asymmetry lemma ($v>u$), an exact three-line ODE/Beta--Gamma Stein master identity, and a Beta single-sign-change theorem across all parameter regimes.
+\item \textbf{Exact Rank-1-Plus-Block-Diagonal Spherical Hessian Law (all $n\ge 2$, all $k\ge 2$):} At every critical point $a\in S^{n-1}$, $a$ takes at most three distinct values $t_1<t_2<t_3$, the Lagrangian Hessian equals $\nabla^2 h_{2k}(a)-\lambda I = \lambda\,\one\one^\top + \bigoplus_{\alpha}\delta_\alpha(I_{n_\alpha}+\one_{n_\alpha}\one_{n_\alpha}^\top)$, every local minimum has $n_2\le 1$, and for every symmetric split $(r,1,r)$ the unique critical point is $(-u^r,0,u^r)$ with exact Morse-index-$1$ determinant factor $\mathrm{det\_fac}(r,1,r)=\frac{1}{2}+\frac{r}{2k-2}>\frac{1}{2}$.
+\item \textbf{Complete Unconditional Resolution for $n=3$ (all $k\ge 2$) and Degree $2k=4$ (all odd $n=2r+1\ge 3$):} In dimension $n=3$ for every $k\ge 2$, and in every odd dimension $n=2r+1$ at degree $2k=4$, the global minimum $m(2r+1,2k)$ is attained only at $(u^{r+1},(-v)^r)$ with $(r+1)u^2+rv^2=1$. At $2k=4$, $s_*=v/u-1\in(0,1/r)$ is the unique positive root of the universal cubic $r(r+1)s^3+3(r+1)s^2+6rs=6$, yielding the exact algebraic minimum $m(3,4)=\frac{5-2\cdot 2^{1/3}-2^{2/3}}{4}$ and an exact transcritical bifurcation of the unbalanced $(n-1,1)$ branch at $n=7$ ($t_*=4$, $h_4=\frac{5}{22}$, $\delta_u=0$).
+\item \textbf{Universal Interlacing and Exact $O(n^{-3})$ Parity-Defect Law (all $k\ge 2$):} For all $r\ge 1, k\ge 2$, $m(2r+2,2k) < m_{\mathrm{cont}}(2r+1,2k) < m(2r+1,2k) < m(2r,2k)$, and as odd $n=2r+1\to\infty$ the optimal two-value excess obeys $\mathcal{M}(r+1,r)/m_{\mathrm{cont}}(2r+1,2k) = 1 + \frac{20k(k-1)}{9n^3} + O(n^{-4})$.
+\end{enumerate}
+All core algebraic identities, root certificates, bifurcation witnesses, and parity-defect expansions are independently checked by a standalone \texttt{Init}-only Lean~4.36.0 development (20/20 theorems, 0~\texttt{Classical.choice}, 0~\texttt{sorryAx}) and an AST-audited pure-stdlib zero-float verifier in $\Q$.
+\end{abstract}
+
+\section{Introduction and Main Results}
+
+For integers $n\ge 2$ and $k\ge 1$, the complete homogeneous symmetric (CHS) polynomial of even degree $2k$ in $a=(a_1,\dots,a_n)\in\R^n$ is defined by its generating function
+\begin{equation}\label{eq:gf}
+H_a(x) := \prod_{i=1}^n \frac{1}{1 - a_i x} = \sum_{m=0}^{\infty} h_m(a)\,x^m,
+\end{equation}
+and admits the probabilistic representation via independent standard exponential random variables $X_1,\dots,X_n\stackrel{\mathrm{i.i.d.}}{\sim}\operatorname{Exp}(1)$:
+\begin{equation}\label{eq:exp_rep}
+m!\,h_m(a) = \E\!\left[\left(\sum_{i=1}^n a_i X_i\right)^m\right] \qquad (m\ge 0).
+\end{equation}
+In 1977, D.~B.~Hunter~\cite{Hunter1977} proved that $h_{2k}(a)>0$ for every nonzero $a\in\R^n$ and conjectured that on the unit sphere $S^{n-1}=\{a\in\R^n:\sum_{i=1}^n a_i^2=1\}$, the global minimum
+\[
+m(n,2k) := \min_{a\in S^{n-1}} h_{2k}(a)
+\]
+for every even dimension $n=2r$ is attained at the balanced half-plus/half-minus vector $\tilde{a}_{2r} = \frac{1}{\sqrt{2r}}(1^r, (-1)^r)$, where $H_{\tilde{a}_{2r}}(x) = (1 - x^2/(2r))^{-r}$ gives
+\begin{equation}\label{eq:even_formula}
+h_{2k}(\tilde{a}_{2r}) = \frac{1}{(2r)^k}\binom{r+k-1}{k}.
+\end{equation}
+Earlier milestones included quantitative lower bounds by Baston~\cite{Baston1978}, Schur-convexity of $h_{2k}$ on all of $\R^n$ proved by Tao~\cite{Tao2017} (which settles the hyperplane constraint $\sum a_i=1$ but not the spherical constraint $\sum a_i^2=1$), and finally the December~2025 resolution of Hunter's conjecture for all even $n=2r$ and all $k\ge 1$ by Brazitikos and Pandis~\cite{BrazitikosPandis2025}. (For $k=1$, $h_2(a)=\frac{1}{2}(1+(\sum_i a_i)^2)\ge \frac{1}{2}$ on $S^{n-1}$ with equality on the entire hyperplane equator $\sum_i a_i=0$; thus non-degenerate spherical minimization begins at $k\ge 2$.)
+
+When $n=2r+1$ is \emph{odd}, the half-plus/half-minus vector does not exist. Moreover, neither the zero-padded balanced vector $\frac{1}{\sqrt{2r}}(1^r, 0, (-1)^r)$ nor the zero-sum vector $(r^{r+1},(-(r+1))^r)/\sqrt{r(r+1)(2r+1)}$ minimizes $h_{2k}$ for $k\ge 2$: for $n=3, 2k=4$, both yield $h_4 = \frac{1}{4}=0.25$, whereas the asymmetric vector $(u,u,-2^{2/3}u)$ with $2u^2 + 2^{4/3}u^2 = 1$ achieves $h_4 = \frac{5 - 2\cdot 2^{1/3} - 2^{2/3}}{4} \approx 0.223189$. In this work we resolve the continuous-measure relaxation for all real $n>0$ and all $k\ge 2$, establish the complete variational and spectral Hessian theory on $S^{n-1}$, and prove the exact odd-dimension global minimum unconditionally for $n=3$ (all $k\ge 2$) and for degree $2k=4$ (all odd $n=2r+1\ge 3$).
+
+\subsection{Statement of Main Theorems}
+
+For any real $n>0$, let $\mathcal{P}_n$ denote the set of positive Borel measures $\mu$ on $\R$ with total mass $\int_{\R} d\mu = n$, unit second moment $\int_{\R} t^2\,d\mu(t) = 1$, and finite $2k$-th moment $\int_{\R} t^{2k}\,d\mu(t)<\infty$. Define the generalized Hunter functional
+\begin{equation}\label{eq:H_mu}
+\mathcal{H}_{2k}(\mu) := [x^{2k}]\,\exp\!\left(-\int_{\R} \ln(1 - tx)\,d\mu(t)\right) = [x^{2k}]\,\exp\!\left(\sum_{m=1}^{2k} \frac{p_m(\mu)}{m}\,x^m\right),
+\end{equation}
+where $p_m(\mu):=\int_{\R} t^m\,d\mu(t)$. When $\mu = \sum_{i=1}^n \delta_{a_i}$ is an integer atomic measure, $\mathcal{H}_{2k}(\mu)=h_{2k}(a_1,\dots,a_n)$; for general $\mu\in\mathcal{P}_n$, $\mathcal{H}_{2k}(\mu) = \frac{1}{(2k)!}\E[S_\mu^{2k}]$, where $S_\mu$ is the infinitely divisible Gamma-convolution random variable with cumulants $\kappa_m(S_\mu)=(m-1)!\,p_m(\mu)$ (for finite discrete $\mu=\sum_{j}\alpha_j\delta_{t_j}$, $S_\mu = \sum_j t_j G_{\alpha_j}$ with independent $G_{\alpha_j}\sim\operatorname{Gamma}(\alpha_j,1)$). For $\alpha,\beta>0$ with $\alpha+\beta=n$, define the two-value continuous spherical minimum
+\begin{equation}\label{eq:M_ab}
+\mathcal{M}(\alpha,\beta) := \min_{\substack{u,v\ge 0 \\ \alpha u^2 + \beta v^2 = 1}} [x^{2k}]\,\big((1-ux)^{-\alpha}(1+vx)^{-\beta}\big),
+\end{equation}
+and the continuous baseline
+\begin{equation}\label{eq:m_cont}
+m_{\mathrm{cont}}(n,2k) := \mathcal{M}\!\left(\frac{n}{2},\frac{n}{2}\right) = \frac{1}{n^k}\binom{\frac{n}{2}+k-1}{k} = \frac{1}{n^k\,k!}\prod_{j=0}^{k-1}\left(\frac{n}{2}+j\right).
+\end{equation}
+
+\begin{theorem}[Universal Continuous-Measure Hunter Theorem]\label{thm:continuous}
+For every real $n>0$ and every integer $k\ge 2$,
+\begin{equation}\label{eq:cont_bound}
+\min_{\mu\in\mathcal{P}_n} \mathcal{H}_{2k}(\mu) = m_{\mathrm{cont}}(n,2k) = \frac{1}{n^k}\binom{\frac{n}{2}+k-1}{k},
+\end{equation}
+attained uniquely at $\mu^* = \frac{n}{2}\delta_{1/\sqrt{n}} + \frac{n}{2}\delta_{-1/\sqrt{n}}$.
+\end{theorem}
+
+\begin{corollary}[One-Page Proof of Even-$n$ Hunter's Conjecture and Strict Odd-$n$ Floor]\label{cor:even_and_floor}
+For every even integer $n=2r$ and every $k\ge 2$, Hunter's conjecture holds with unique minimizer (up to coordinate permutation and global sign flip) $\tilde{a}_{2r}=\frac{1}{\sqrt{2r}}(1^r,(-1)^r)$. For every odd integer $n=2r+1\ge 3$ and every $k\ge 2$,
+\[
+m(2r+1,2k) > \frac{1}{(2r+1)^k}\binom{r + k - \frac{1}{2}}{k}.
+\]
+\end{corollary}
+
+\begin{theorem}[Universal Strict Balance Monotonicity of Two-Value Minima]\label{thm:two_value_mono}
+For every real $n>0$, every integer $k\ge 2$, and every $\alpha\in(n/2,n)$, every minimizer $(u,-v)$ of~\eqref{eq:M_ab} satisfies $1 < t_* := v/u < \alpha/\beta$ (with $\beta = n-\alpha$), $h_{2j-1}(u^\alpha,(-v)^\beta)>0$ for all $j=1,\dots,k$, and the right Dini derivative obeys the exact Envelope Integral Law
+\begin{equation}\label{eq:envelope}
+D_+ \mathcal{M}(\alpha, n-\alpha) = \min_{t_*\in\arg\min} \int_{-v(t_*)}^{u(t_*)} \Phi_{t_*}(t)\,dt > 0,
+\end{equation}
+where $\Phi(t):=Q(t)-\lambda t$ with $Q(t):=[x^{2k-1}]\frac{H(x)}{1-tx}$ and $\lambda := 2k\,\mathcal{M}(\alpha,n-\alpha)$. Consequently, $\alpha\mapsto\mathcal{M}(\alpha,n-\alpha)$ is strictly increasing on $[n/2,n)$, and among all integer two-value splits $(p,q)$ with $p+q=n$, the maximally balanced split $(\lceil n/2\rceil,\lfloor n/2\rfloor)$ is the unique global minimizer.
+\end{theorem}
+
+\begin{theorem}[Exact Rank-1-Plus-Block-Diagonal Spherical Hessian Law and $(r,1,r)$ Saddle Theorem]\label{thm:hessian}
+Let $n\ge 2$ and $k\ge 2$, and let $a\in S^{n-1}$ be any critical point of $h_{2k}$ on $S^{n-1}$ with Lagrange multiplier $\lambda = 2k\,h_{2k}(a)>0$.
+\begin{enumerate}\setlength\itemsep{2pt}
+\item The polynomial $\Phi(t):=Q_a(t)-\lambda t$ satisfies $Q_a'''(t)>0$ for all $t\in\R$; hence $a$ takes at most $m\le 3$ distinct values $t_1<\dots<t_m$ with multiplicities $n_1,\dots,n_m$ ($\sum_{\alpha} n_\alpha=n$). If $m=3$, then $\delta_1:=\Phi'(t_1)>0$, $\delta_2:=\Phi'(t_2)<0$, and $\delta_3:=\Phi'(t_3)>0$.
+\item For all $i\ne j$ with $a_i\ne a_j$, $\frac{\partial^2 h_{2k}}{\partial a_i\partial a_j} = \frac{Q_a(a_i)-Q_a(a_j)}{a_i-a_j} = \lambda$, and the full Lagrangian Hessian has the exact block form
+\begin{equation}\label{eq:hessian_exact}
+L := \nabla^2 h_{2k}(a) - \lambda I_n = \lambda\,\one\one^\top + \bigoplus_{\alpha=1}^m \delta_\alpha\!\left(I_{n_\alpha} + \one_{n_\alpha}\one_{n_\alpha}^\top\right).
+\end{equation}
+\item Every local minimum of $h_{2k}$ on $S^{n-1}$ has $n_2\le 1$. Moreover, a $3$-value critical point of multiplicity type $(n_1,1,n_3)$ has Morse index $1$ on $S^{n-1}$ (hence is not a local minimum) if and only if
+\begin{equation}\label{eq:det_fac}
+\mathrm{det\_fac} := 1 + \frac{n_1}{n_1+1}\frac{\lambda}{\delta_1} + \frac{1}{2}\frac{\lambda}{\delta_2} + \frac{n_3}{n_3+1}\frac{\lambda}{\delta_3} = 1 + \frac{n_1}{u_1} + \frac{1}{u_2} + \frac{n_3}{u_3} > 0,
+\end{equation}
+where $u_\alpha := (n_\alpha+1)\delta_\alpha/\lambda = (2k-2) - S_1/t_\alpha$ (for $t_\alpha\ne 0$) and $S_1 := \sum_{i=1}^n a_i$.
+\item \textbf{Symmetric $(r,1,r)$ Uniqueness and Saddle Law:} For every $r\ge 1$ and every $k\ge 2$, the unique $3$-value critical point on $S^{2r}$ of multiplicity type $(r,1,r)$ is the symmetric zero-padded vector $a^{(0)} = \frac{1}{\sqrt{2r}}(1^r,0,(-1)^r)$, and it satisfies
+\begin{equation}\label{eq:sym_det_fac}
+\mathrm{det\_fac}(r,1,r) = \frac{1}{2} + \frac{r}{2k-2} > \frac{1}{2}, \qquad \lambda\!\left(\frac{1}{\delta_1}+\frac{1}{\delta_2}+\frac{1}{\delta_3}\right) = -\frac{k-2}{k-1}.
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Odd-$n$ Resolution for $n=3$ and Degree $2k=4$]\label{thm:odd_resolution}
+\begin{enumerate}\setlength\itemsep{2pt}
+\item \textbf{All degrees in dimension $n=3$:} For every integer $k\ge 2$, the global minimum $m(3,2k)$ of $h_{2k}$ on $S^2$ is attained (up to $S_3$ and $\pm$) only at a two-value vector $(u,u,-v)$ with $2u^2+v^2=1$ and $t_*=v/u\in(1,2)$ solving
+\[
+\widetilde{h}_{2k-1}(1,1,-t) + (t-1)\,\widetilde{h}_{2k-2}(1,1,-t) = 0,
+\]
+where $\widetilde{h}_m=[x^m](1-x)^{-3}(1+tx)^{-2}$.
+\item \textbf{All odd dimensions at degree $2k=4$:} For every odd integer $n=2r+1\ge 3$, no $3$-value critical point on $S^{2r}$ is a local minimum ($\mathrm{det\_fac}\ge 1$ unconditionally), and the global minimum $m(2r+1,4)$ is uniquely attained (up to $S_n$ and $\pm$) at $(u^{r+1},(-v)^r)$ with $(r+1)u^2+rv^2=1$, where $s_* := v/u - 1 \in (0, 1/r)$ is the unique positive real root of the universal cubic
+\begin{equation}\label{eq:universal_cubic}
+P_{r,2}(1+s) := r(r+1)s^3 + 3(r+1)s^2 + 6rs - 6 = 0.
+\end{equation}
+In particular, for $n=3$ ($r=1$), $t_*=2^{2/3}$ and
+\begin{equation}\label{eq:m34_exact}
+m(3,4) = \frac{5 - 2\cdot 2^{1/3} - 2^{2/3}}{4} = 0.223189212061\dots,
+\end{equation}
+with minimal polynomial $(4m-5)^3 + 12(4m-5) + 20 = 0$ (equivalently $M^3-15M^2+63M-45=0$ for $M=4m(3,4)$).
+\item \textbf{Exact transcritical bifurcation at $n=7$:} At degree $2k=4$, the unbalanced two-value critical branch $(u^{n-1},-v)$ is a strict local minimum on $S^{n-1}$ for $3\le n\le 6$, undergoes an exact transcritical bifurcation at $n=7$ at the rational point $t_*=4$ ($u=1/\sqrt{22}$, $v=4/\sqrt{22}$, $h_4 = \frac{5}{22}$, $\delta_u = 0$), where the $3$-value saddle branch $(1,1,n-2)$ collides with $(n-1,1)$ and annihilates, and becomes a strict saddle for all $n\ge 8$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Universal Interlacing Sandwich and Exact $O(n^{-3})$ Parity-Defect Law]\label{thm:parity_defect}
+For every integer $r\ge 1$ and every integer $k\ge 2$, the odd-dimension minimum satisfies the strict interlacing sandwich
+\begin{equation}\label{eq:interlacing}
+m(2r+2,2k) \;<\; \frac{1}{(2r+1)^k}\binom{r+k-\frac{1}{2}}{k} \;<\; m(2r+1,2k) \;<\; m(2r,2k),
+\end{equation}
+with $m(2r+1,2k)\le \mathcal{M}(r+1,r)$ (and equality unconditionally for $r=1$ or $k=2$). Moreover, as odd $n=2r+1\to\infty$ at any fixed $k\ge 2$, the optimal two-value ratio satisfies $t_*(r,k) = 1 + \frac{2}{n} + O(n^{-2})$ and the relative parity excess obeys the exact universal law
+\begin{equation}\label{eq:parity_law}
+\frac{\mathcal{M}(r+1,r)}{m_{\mathrm{cont}}(2r+1,2k)} = 1 + \frac{20\,k(k-1)}{9\,n^3} + O(n^{-4}).
+\end{equation}
+\end{theorem}
+
+\begin{remark}[Scope of Formal Verification vs.\ Analytical Proofs]
+The standalone \texttt{Init}-only Lean~4.36.0 module \texttt{HunterOddResolution.lean} (20~theorems, 0~\texttt{Classical.choice}, 0~\texttt{sorryAx}) kernel-verifies the exact algebraic, combinatorial, and rational-certificate core: Euler partial-fraction cancellation, weight dominance, symmetric $(r,1,r)$ determinant factor and residue identities, the $(r,1,r)$ asymmetric contradiction for $c\le a$, the universal cubic root bracket $0<s_*<1/r$, the minimal-polynomial factorization and rational interlacing certificates for $m(3,4)$, the exact $n=7$ transcritical bifurcation ($h_4=5/22$, $\delta_u=0$) and $n=6,7,8$ sign change, the universal $O(n^{-3})$ cancellation $144+64(k-2)-64(k-1)=80$, the generating-function ODE numerator identity, power-series positivity coefficients, Beta Regime~3 positivity, and root brackets for $n=3..11$ ($2k=4$) and $n=3$ ($2k=6,8$). The measure-theoretic compactness (Prokhorov), calculus of variations, and Beta-density sign-change arguments in Sections~\ref{sec:two_value}--\ref{sec:continuous} are proved analytically in full detail below.
+\end{remark}
+
+\section{Universal Two-Value Balance Monotonicity (Proof of Theorem~\ref{thm:two_value_mono})}\label{sec:two_value}
+
+Fix real $\alpha > \beta > 0$ with $\alpha+\beta=n$ and an integer $k\ge 2$. Write $H_{\alpha,\beta,t}(x) := (1-x)^{-\alpha}(1+tx)^{-\beta} = \sum_{m=0}^\infty h_m(1^\alpha,(-t)^\beta)x^m$ and $\widetilde{H}_{\alpha,\beta,t}(x) := (1-x)^{-(\alpha+1)}(1+tx)^{-(\beta+1)} = \sum_{m=0}^\infty \widetilde{h}_m(1^\alpha,(-t)^\beta)x^m$. For $u,v>0$ with $\alpha u^2+\beta v^2=1$ and $t:=v/u$, homogeneity gives $h_m(u^\alpha,(-v)^\beta) = u^m h_m(1^\alpha,(-t)^\beta)$.
+
+\begin{lemma}[Generating-Function Asymmetry Lemma: $v>u$]\label{lem:v_gt_u}
+Parameterize the positive quadrant of $\alpha u^2 + \beta v^2 = 1$ by $u(\theta)=\frac{\cos\theta}{\sqrt{\alpha}}$, $v(\theta)=\frac{\sin\theta}{\sqrt{\beta}}$ ($\theta\in(0,\pi/2)$), and set $F(\theta):=h_{2k}(u(\theta)^\alpha,(-v(\theta))^\beta)$. Then
+\begin{equation}\label{eq:dF_dtheta}
+F'(\theta) = -\sqrt{\alpha\beta}\,(u+v)\,u^{2k-1}\Big(\widetilde{h}_{2k-1}(1^\alpha,(-t)^\beta) + (t-1)\,\widetilde{h}_{2k-2}(1^\alpha,(-t)^\beta)\Big).
+\end{equation}
+In particular, $F'(\theta) < 0$ for every $\theta$ with $0 < t = v/u \le 1$, so every critical point (and every global minimizer) of $F$ satisfies $t > 1$ (i.e., $v > u > 0$).
+\end{lemma}
+
+\begin{proof}
+Differentiating $H(x) = (1-ux)^{-\alpha}(1+vx)^{-\beta}$ with respect to $\theta$ uses $u'(\theta) = -\sqrt{\beta/\alpha}\,v$ and $v'(\theta) = \sqrt{\alpha/\beta}\,u$:
+\[
+\frac{\partial H}{\partial\theta} = \left(\frac{\alpha x u'}{1-ux} - \frac{\beta x v'}{1+vx}\right) H(x) = -\sqrt{\alpha\beta}\,x\left(\frac{v}{1-ux} + \frac{u}{1+vx}\right) H(x).
+\]
+Combining the two fractions yields the exact algebraic factorization
+\[
+\frac{v}{1-ux} + \frac{u}{1+vx} = \frac{(u+v) + (v^2-u^2)x}{(1-ux)(1+vx)} = (u+v)\,\frac{1 + (v-u)x}{(1-ux)(1+vx)}.
+\]
+Extracting $[x^{2k}]$ and scaling $x\mapsto x/u$ yields~\eqref{eq:dF_dtheta}. Now assume $0 < t \le 1$. Notice that
+\[
+\frac{1 + (t-1)x}{(1-x)(1+tx)}\,H_{\alpha,\beta,t}(x) = \frac{1}{t+1}\left(\frac{t}{1-x} + \frac{1}{1+tx}\right) (1-x)^{-(\alpha-\beta)}\big(1 - (1-t)x - t x^2\big)^{-\beta}.
+\]
+Because $\alpha-\beta>0$, $1-t\ge 0$, and $t>0$, every power-series coefficient of $(1-x)^{-(\alpha-\beta)}$ and $(1-(1-t)x-tx^2)^{-\beta}$ is strictly positive. Meanwhile,
+\[
+\frac{t}{1-x} + \frac{1}{1+tx} = \sum_{r=0}^{\infty}\big(t + (-t)^r\big)x^r,
+\]
+whose $r=0$ coefficient is $t+1>0$ and whose coefficients for all $r\ge 1$ satisfy $t+(-t)^r \ge t - t^r = t(1-t^{r-1})\ge 0$ for $t\in(0,1]$. Thus the $[x^{2k-1}]$ coefficient of the product is strictly positive, giving $F'(\theta)<0$ for all $0<t\le 1$.
+\end{proof}
+
+\begin{lemma}[Beta--Gamma Stein Master Identity]\label{lem:stein_master}
+For all real $\alpha,\beta,t$ and every integer $k\ge 2$, the coefficients $h_m = h_m(1^\alpha,(-t)^\beta)$ and $\widetilde{h}_m = \widetilde{h}_m(1^{\alpha+1},(-t)^{\beta+1})$ satisfy the exact polynomial identities
+\begin{align}
+h_{2k-1} &= \widetilde{h}_{2k-1} + (t-1)\widetilde{h}_{2k-2} - t\,\widetilde{h}_{2k-3}, \label{eq:rec1} \\
+(2k-1)\Big(\widetilde{h}_{2k-1} + (t-1)\widetilde{h}_{2k-2}\Big) &= (\alpha - \beta t)\,\widetilde{h}_{2k-2} + (\alpha + \beta + 2k - 1)\,t\,\widetilde{h}_{2k-3}. \label{eq:rec2}
+\end{align}
+Consequently, at every critical point $t_*$ of $F(\theta)$ (where $\widetilde{h}_{2k-1}+(t_*-1)\widetilde{h}_{2k-2}=0$),
+\begin{equation}\label{eq:h_odd_master}
+h_{2k-1}(1^\alpha,(-t_*)^\beta) = -t_*\,\widetilde{h}_{2k-3}(1^{\alpha+1},(-t_*)^{\beta+1}) = \frac{\alpha - \beta t_*}{\alpha + \beta + 2k - 1}\,\widetilde{h}_{2k-2}(1^{\alpha+1},(-t_*)^{\beta+1}).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Multiplying $\widetilde{H}(x)=(1-x)^{-(\alpha+1)}(1+tx)^{-(\beta+1)}$ by $(1-x)(1+tx) = 1+(t-1)x-tx^2$ gives $H(x)=(1+(t-1)x-tx^2)\widetilde{H}(x)$; extracting $[x^{2k-1}]$ proves~\eqref{eq:rec1}. For~\eqref{eq:rec2}, differentiate $\widetilde{H}(x)$ with respect to $x$:
+\[
+\widetilde{H}'(x) = \left(\frac{\alpha+1}{1-x} - \frac{(\beta+1)t}{1+tx}\right)\widetilde{H}(x),
+\]
+so clearing denominators yields
+\[
+\big(1 + (t-1)x - tx^2\big)\,\widetilde{H}'(x) = \Big(\big(\alpha+1 - (\beta+1)t\big) + (\alpha+\beta+2)tx\Big)\,\widetilde{H}(x).
+\]
+Extracting $[x^{2k-2}]$ from both sides gives
+\[
+(2k-1)\widetilde{h}_{2k-1} + (2k-2)(t-1)\widetilde{h}_{2k-2} - (2k-3)t\widetilde{h}_{2k-3} = \big(\alpha+1-(\beta+1)t\big)\widetilde{h}_{2k-2} + (\alpha+\beta+2)t\widetilde{h}_{2k-3}.
+\]
+Adding $(t-1)\widetilde{h}_{2k-2} + (2k-3)t\widetilde{h}_{2k-3}$ to both sides and using $(\alpha+1-(\beta+1)t)+(t-1)=\alpha-\beta t$ yields~\eqref{eq:rec2}. Setting $\widetilde{h}_{2k-1}+(t_*-1)\widetilde{h}_{2k-2}=0$ in~\eqref{eq:rec1}--\eqref{eq:rec2} gives~\eqref{eq:h_odd_master}.
+\end{proof}
+
+\begin{lemma}[Beta Single-Sign-Change Theorem]\label{lem:beta_sign}
+Let $\alpha > \beta > 0$ and $t > 1$. Let $U_0\sim\operatorname{Beta}(\alpha,\beta)$ and $W := (1+t)U_0 - t \in [-t,1]$. Then:
+\begin{enumerate}\setlength\itemsep{1pt}
+\item For every integer $m\ge 0$, $h_m(1^\alpha,(-t)^\beta) = \binom{\alpha+\beta+m-1}{m}\,\E[W^m]$.
+\item The density $f_W$ of $W$ on $[-t,1]$ satisfies that $w \mapsto f_W(w) - f_W(-w)$ changes sign at most once on $(0,t)$, and if it does change sign, the transition is strictly from $+$ on $(0,w_0)$ to $-$ on $(w_0,t)$ for some $w_0\in(0,1]$.
+\item Consequently, for every pair of integers $1\le j < k$:
+\begin{align}
+\E[W^{2k-1}] > 0 &\implies \E[W^{2j-1}] > 0 \quad \text{for all } 1\le j\le k, \label{eq:beta_down} \\
+\E[W] < 0 &\implies \E[W^{2j-1}] < 0 \quad \text{for all } j\ge 1. \label{eq:beta_up}
+\end{align}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Let $G_\alpha\sim\operatorname{Gamma}(\alpha,1)$ and $G_\beta\sim\operatorname{Gamma}(\beta,1)$ be independent. By Beta--Gamma independence, $R:=G_\alpha+G_\beta\sim\operatorname{Gamma}(\alpha+\beta,1)$ is independent of $U_0:=G_\alpha/R\sim\operatorname{Beta}(\alpha,\beta)$, and $G_\alpha - tG_\beta = R\,((1+t)U_0 - t) = RW$. Thus
+\[
+h_m(1^\alpha,(-t)^\beta) = \frac{1}{m!}\E[(G_\alpha-tG_\beta)^m] = \frac{\E[R^m]}{m!}\E[W^m] = \binom{\alpha+\beta+m-1}{m}\E[W^m].
+\]
+(2) On $[-t,1]$, $f_W(w) = C\,(t+w)^{\alpha-1}(1-w)^{\beta-1}$ for a constant $C>0$, and $f_W(w)=0$ for $w>1$. Hence for $w\in(1,t)$, $f_W(w)-f_W(-w) = -f_W(-w) < 0$. On $w\in(0,1)$,
+\[
+g(w) := \ln\frac{f_W(w)}{f_W(-w)} = (\alpha-1)\ln\frac{t+w}{t-w} + (\beta-1)\ln\frac{1-w}{1+w}, \qquad g(0)=0,
+\]
+with exact derivative
+\[
+g'(w) = \frac{2t(\alpha-1)}{t^2-w^2} - \frac{2(\beta-1)}{1-w^2} = \frac{2\,N(w^2)}{(t^2-w^2)(1-w^2)},
+\]
+where $N(s) := \big(t(\alpha-1)-t^2(\beta-1)\big) + \big((\beta-1)-t(\alpha-1)\big)s$ is \emph{linear} in $s=w^2$. We check the three regimes of $(\alpha,\beta)$ with $\alpha>\beta>0$ and $t>1$:
+\begin{itemize}\setlength\itemsep{1pt}
+\item \emph{Regime 1 ($\alpha>\beta\ge 1$):} For $\beta=1$, $g(w)=(\alpha-1)\ln\frac{t+w}{t-w}>0$ on $(0,1)$, so $f_W(w)-f_W(-w)$ jumps from $+$ to $-$ at $w_0=1$. For $\beta>1$, $\lim_{w\to 1^-} g(w) = -\infty$ and $N(1) = (\beta-1)(1-t^2)<0$. Since $N$ is linear, either $N(0)\le 0$ (so $g'<0$ and $g<0$ on all of $(0,1)$, no sign change on $(0,t)$) or $N(0)>0$ (so $g$ increases from $0$ to a unique maximum and decreases to $-\infty$, giving a unique zero $w_0\in(0,1)$ with $+$ on $(0,w_0)$ and $-$ on $(w_0,t)$).
+\item \emph{Regime 2 ($\alpha\ge 1>\beta>0$):} On $(0,1)$, both $\left(\frac{t+w}{t-w}\right)^{\alpha-1}\ge 1$ and $\left(\frac{1-w}{1+w}\right)^{\beta-1} = \left(\frac{1+w}{1-w}\right)^{1-\beta} > 1$, so $f_W(w)>f_W(-w)$ throughout $(0,1)$ and $f_W(w)<f_W(-w)$ on $(1,t)$: unique sign change at $w_0=1$.
+\item \emph{Regime 3 ($1>\alpha>\beta>0$):} Here $N(0) = t\big(t(1-\beta)-(1-\alpha)\big)>0$ (since $t>1$ and $1-\beta>1-\alpha>0$) and $N(1) = (1-\beta)(t^2-1)>0$. By linearity, $N(s)>0$ on all of $[0,1]$, so $g'(w)>0$ and $g(w)>0$ on $(0,1)$: unique sign change at $w_0=1$.
+\end{itemize}
+(3) Note $\E[W^{2m-1}] = \int_0^t w^{2m-1}(f_W(w)-f_W(-w))\,dw$. If $f_W(w)\le f_W(-w)$ throughout $(0,t)$, then $\E[W^{2m-1}]<0$ for all $m\ge 1$, making~\eqref{eq:beta_down} vacuous and~\eqref{eq:beta_up} immediate. Otherwise let $w_0\in(0,1]$ be the unique sign change from $+$ to $-$. For any $1\le j < k$, the integrand $w^{2j-1}(w_0^{2(k-j)}-w^{2(k-j)})(f_W(w)-f_W(-w))$ is strictly positive almost everywhere on $(0,t)$, whence
+\[
+w_0^{2(k-j)}\,\E[W^{2j-1}] - \E[W^{2k-1}] = \int_0^t w^{2j-1}\big(w_0^{2(k-j)}-w^{2(k-j)}\big)\big(f_W(w)-f_W(-w)\big)\,dw > 0.
+\]
+Thus $\E[W^{2k-1}]>0 \implies \E[W^{2j-1}]>0$, and taking $j=1$ gives $\E[W]<0 \implies \E[W^{2k-1}] < w_0^{2(k-1)}\E[W] < 0$ for all $k\ge 2$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:two_value_mono}]
+Let $\alpha\in(n/2,n)$ and $\beta=n-\alpha<\alpha$. By Lemma~\ref{lem:v_gt_u}, every critical point $(u,-v)$ of~\eqref{eq:M_ab} satisfies $t_* = v/u > 1$. Moreover, we claim $t_* < \alpha/\beta$. Indeed, for any $t\ge \alpha/\beta$, the shifted Beta variable $\widetilde{W}=(1+t)\widetilde{U}-t$ with $\widetilde{U}\sim\operatorname{Beta}(\alpha+1,\beta+1)$ satisfies
+\[
+\E[\widetilde{W}] = \frac{(\alpha+1)-t(\beta+1)}{\alpha+\beta+2} \le \frac{(\alpha+1)-\frac{\alpha}{\beta}(\beta+1)}{\alpha+\beta+2} = -\frac{\alpha-\beta}{\beta(\alpha+\beta+2)} < 0.
+\]
+By Lemma~\ref{lem:beta_sign}\eqref{eq:beta_up} applied to $(\alpha+1,\beta+1)$, $\widetilde{h}_{2k-3}(1^{\alpha+1},(-t)^{\beta+1})<0$. Since $\alpha-\beta t\le 0$ and $\widetilde{h}_{2k-2}>0$, the right-hand side of~\eqref{eq:rec2} is strictly negative, so $\widetilde{h}_{2k-1}+(t-1)\widetilde{h}_{2k-2}<0$, i.e., $F'(\theta)>0$ for all $t\ge\alpha/\beta$. Therefore every critical point satisfies $1 < t_* < \alpha/\beta$.
+
+Substituting $\alpha - \beta t_* > 0$ into~\eqref{eq:h_odd_master} yields $h_{2k-1}(1^\alpha,(-t_*)^\beta) > 0$. By Lemma~\ref{lem:beta_sign}\eqref{eq:beta_down}, it follows that $h_{2j-1}(u^\alpha,(-v)^\beta) > 0$ for every $j=1,\dots,k$.
+
+Now fix any global minimizer $(u,-v)$ of~\eqref{eq:M_ab} at $(\alpha,n-\alpha)$ with Lagrange multiplier $\lambda = 2k\,\mathcal{M}(\alpha,n-\alpha)$, and consider $H(x)=(1-ux)^{-\alpha}(1+vx)^{-(n-\alpha)}$. Using $\partial_\alpha H = -\ln(1-ux)\,H = (\sum_{j=1}^\infty \frac{u^j x^j}{j})H$ and $\partial_\beta H = (\sum_{j=1}^\infty \frac{(-v)^j x^j}{j})H$, the partial derivative of the Lagrangian $\mathcal{L}(\alpha,u,v) = [x^{2k}]H(x) - \frac{\lambda}{2}(\alpha u^2 + (n-\alpha)v^2 - 1)$ with respect to $\alpha$ at fixed $(u,v)$ is
+\begin{equation}\label{eq:env_calc}
+\frac{\partial\mathcal{L}}{\partial\alpha} = \sum_{j=1}^{2k} \frac{u^j - (-v)^j}{j}\,h_{2k-j}(u^\alpha,(-v)^\beta) - \frac{\lambda}{2}(u^2 - v^2) = \int_{-v}^{u} \Phi(t)\,dt,
+\end{equation}
+where $\Phi(t) = Q(t)-\lambda t = \sum_{j=1}^{2k} h_{2k-j}\,t^{j-1} - \lambda t$. Since $Q(t) = \frac{1}{(2k-1)!}\E[(S+tE)^{2k-1}]$ with $S=uG_\alpha - vG_\beta$ and independent $E\sim\operatorname{Exp}(1)$, we have $Q'''(t) = \frac{1}{(2k-4)!}\E[E^3(S+tE)^{2k-4}] > 0$ for all $t\in\R$. Thus $\Phi$ has at most three real roots, two of which are $-v < u$ (the stationarity conditions $\Phi(-v)=\Phi(u)=0$). Because $\Phi(t)\to\pm\infty$ as $t\to\pm\infty$, $-v$ must be the leftmost root $t_1$ of $\Phi$ (indeed, $-v$ cannot be the middle root $t_2$, because then $\Phi$ would be negative on $(-v,t_3)$ and positive on $(t_3,\infty)$, which together with $\Phi(0)=h_{2k-1}>0$ would force $t_3<0<u$ and hence $\Phi(u)>0$, contradicting $\Phi(u)=0$). Therefore $\Phi(0)=h_{2k-1}>0$ forces $\Phi(t)>0$ on the entire interval $(-v, 0]$, and in particular on $(-v,-u)$ since $v>u>0$. Splitting~\eqref{eq:env_calc} at $-u$:
+\begin{align*}
+\int_{-v}^{u}\Phi(t)\,dt
+&= \underbrace{\int_{-v}^{-u}\Phi(t)\,dt}_{>\,0}
+   + \int_{-u}^{u}\!\left(\sum_{j=1}^{2k} h_{2k-j}\,t^{j-1} - \lambda t\right)dt \\
+&= \int_{-v}^{-u}\Phi(t)\,dt
+   + 2\sum_{m=0}^{k-1} \frac{u^{2m+1}}{2m+1}\,h_{2k-1-2m} > 0,
+\end{align*}
+because all odd powers of $t$ (including $-\lambda t$) cancel on $[-u,u]$ and every remaining term $h_{2k-1-2m}$ is strictly positive. Writing $\mathcal{M}(\alpha,n-\alpha) = \min_{\theta\in[0,\pi/2]} \Psi(\alpha,\theta)$ with $\Psi(\alpha,\theta):=h_{2k}(u^\alpha,(-v)^{n-\alpha})$ at $u=u(\alpha,\theta)$, $v=v(\alpha,\theta)$, Danskin's envelope theorem on $[0,\pi/2]$ gives $D_+\mathcal{M}(\alpha,n-\alpha) = \min_{\theta_*\in\arg\min}\partial_\alpha\Psi(\alpha,\theta_*)$. Because every minimizer $\theta_*$ lies strictly in $(0,\pi/2)$ (as $1<t_*<\alpha/\beta$), $\partial_u\mathcal{L}=\partial_v\mathcal{L}=0$ at $(u_*,v_*)$, so
+\[
+\partial_\alpha\Psi(\alpha,\theta_*) = \partial_\alpha\mathcal{L}(\alpha,u_*,v_*) = \int_{-v_*}^{u_*}\Phi_{t_*}(t)\,dt > 0.
+\] Since $\alpha\mapsto\mathcal{M}(\alpha,n-\alpha)$ is continuous on $[n/2,n)$ by Berge's maximum theorem and has strictly positive right Dini derivative throughout $(n/2,n)$, it is strictly increasing on $[n/2,n)$. Finally, at the boundary $(n,0)$, for every real $n>0$ and $k\ge 1$,
+\[
+\frac{\mathcal{M}(n,0)}{m_{\mathrm{cont}}(n,2k)} = \frac{\binom{n+2k-1}{2k}}{\binom{n/2+k-1}{k}} = \frac{2^k k!}{(2k)!}\prod_{j=0}^{k-1}(n+2j+1) = \prod_{j=0}^{k-1}\!\left(1+\frac{n}{2j+1}\right) > 1,
+\]
+and for integer $n\ge 2$, flipping one sign in $(1/\sqrt{n},\dots,1/\sqrt{n})$ strictly decreases $h_{2k}$, so $\mathcal{M}(n-1,1)<\mathcal{M}(n,0)$.
+\end{proof}
+
+\section{Universal Continuous-Measure Hunter Theorem (Proof of Theorem~\ref{thm:continuous})}\label{sec:continuous}
+
+\begin{lemma}[Symmetrization Coercivity Bound]\label{lem:coercivity}
+For every integer $k\ge 2$ and every $\mu\in\mathcal{P}_n$,
+\begin{equation}\label{eq:coercive}
+\mathcal{H}_{2k}(\mu) \ge \frac{2^{-2k}}{k}\int_{\R} t^{2k}\,d\mu(t).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Let $S_\mu'$ be an independent copy of $S_\mu$. By convexity of $x\mapsto x^{2k}$, $(S_\mu - S_\mu')^{2k} \le 2^{2k-1}(S_\mu^{2k} + (S_\mu')^{2k})$, so taking expectations yields $\E[S_\mu^{2k}] \ge 2^{-2k}\E[(S_\mu-S_\mu')^{2k}]$. The symmetrized variable $S_\mu-S_\mu'$ has cumulant generating function
+\[
+\ln\E[e^{x(S_\mu-S_\mu')}] = -\int_{\R}\ln(1-t^2x^2)\,d\mu(t) = \sum_{j=1}^{\infty} \frac{p_{2j}(\mu)}{j}\,x^{2j}.
+\]
+Because every coefficient $p_{2j}(\mu)/j \ge 0$, expanding the exponential gives
+\[
+\mathcal{H}_{2k}(\mu) \ge 2^{-2k}[x^{2k}]\exp\!\left(\sum_{j=1}^{\infty}\frac{p_{2j}(\mu)}{j}\,x^{2j}\right) \ge 2^{-2k}\cdot\frac{p_{2k}(\mu)}{k}. \qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:continuous}]
+Let $(\mu_r)_{r\ge 1}\subset\mathcal{P}_n$ be a minimizing sequence for $\mathcal{H}_{2k}$ with $\mathcal{H}_{2k}(\mu_r) \le m_{\mathrm{cont}}(n,2k)+1$. By Lemma~\ref{lem:coercivity}, $\sup_r \int_{\R} t^{2k}\,d\mu_r(t) \le C < \infty$. Since $2k\ge 4$, the functions $1, t, t^2, \dots, t^{2k-1}$ are uniformly integrable with respect to $(\mu_r)$, and $(\mu_r)$ is tight. By Prokhorov's theorem, passing to a subsequence yields a weak limit $\mu_*\ge 0$ with $\int d\mu_* = n$, $\int t^2\,d\mu_* = 1$, $p_m(\mu_r)\to p_m(\mu_*)$ for all $1\le m\le 2k-1$, and $\int t^{2k}\,d\mu_* \le \liminf_r \int t^{2k}\,d\mu_r$ by Fatou's lemma. Since the coefficient of $p_{2k}(\mu)$ in $\mathcal{H}_{2k}(\mu) = [x^{2k}]\exp(\sum_{m=1}^{2k} \frac{p_m(\mu)}{m} x^m)$ is $\frac{1}{2k}>0$ and all other terms depend continuously on $(p_1,\dots,p_{2k-1})$, we obtain $\mathcal{H}_{2k}(\mu_*) \le \liminf_r \mathcal{H}_{2k}(\mu_r) = \inf_{\mathcal{P}_n}\mathcal{H}_{2k}$. Thus a global minimizer $\mu_*\in\mathcal{P}_n$ exists.
+
+Now consider any compactly supported perturbation $\mu_\varepsilon = (1-\varepsilon)\mu_* + \varepsilon\nu$ where $\nu = n\,\delta_s$ for an arbitrary $s\in\R$, rescaled to unit second moment via $R(\varepsilon)^2 := \int t^2\,d\mu_\varepsilon = (1-\varepsilon) + \varepsilon n s^2$. Since $\mathcal{H}_{2k}$ is homogeneous of degree $2k$ in the scaling of $t$, optimality of $\mu_*$ forces $\frac{d}{d\varepsilon}\big|_{\varepsilon=0^+} \big(\mathcal{H}_{2k}(\mu_\varepsilon)/R(\varepsilon)^{2k}\big) \ge 0$, which computes directly as
+\[
+\frac{d}{d\varepsilon}\Big|_{\varepsilon=0^+}\!\left(\mathcal{H}_{2k}(\mu_\varepsilon) - k\,\mathcal{H}_{2k}(\mu_*)\big((1-\varepsilon)+\varepsilon n s^2\big)\right) = n\Big(G_{\mu_*}(s) - \frac{1}{n}\int_{\R} G_{\mu_*}(t)\,d\mu_*(t)\Big) \ge 0,
+\]
+where $\lambda := 2k\,\mathcal{H}_{2k}(\mu_*)$, $Q_{\mu_*}(t) := [x^{2k-1}]\frac{H_{\mu_*}(x)}{1-tx}$, $\Phi_{\mu_*}(t) := Q_{\mu_*}(t) - \lambda t$, and
+\begin{equation}\label{eq:potential_G}
+G_{\mu_*}(s) := \sum_{j=1}^{2k} \frac{s^j}{j}\,h_{2k-j}(\mu_*) - \frac{\lambda}{2} s^2 = \int_0^s \Phi_{\mu_*}(t)\,dt.
+\end{equation}
+Since $\int_{\R} t^{2k}\,d\mu_*<\infty$, $G_{\mu_*}$ is $\mu_*$-integrable, and the nonnegative continuous function $G_{\mu_*}(s)-\bar{G}\ge 0$ (with $\bar{G}:=\frac{1}{n}\int_{\R} G_{\mu_*}\,d\mu_*$) has zero $\mu_*$-integral; hence $\supp(\mu_*) \subseteq \arg\min_{s\in\R} G_{\mu_*}(s)$.
+
+To show $Q_{\mu_*}'''(t)>0$ strictly on all of $\R$, note that $Q_{\mu_*}(t)$ depends only on the first $2k-1$ moments $(p_1(\mu_*),\dots,p_{2k-1}(\mu_*))$. By Carath\'eodory's theorem on the convex hull of $\{(1,t,\dots,t^{2k}):t\in\R\}\subset\R^{2k+1}$, there exists a finite discrete measure $\tilde{\mu}_*=\sum_{j=1}^M \alpha_j\delta_{t_j}\in\mathcal{P}_n$ ($M\le 2k+1$) matching all moments $p_m(\tilde{\mu}_*)=p_m(\mu_*)$ for $0\le m\le 2k$. Letting $S_{\tilde{\mu}_*}:=\sum_{j=1}^M t_j G_{\alpha_j}$ with independent $G_{\alpha_j}\sim\operatorname{Gamma}(\alpha_j,1)$ and independent $E\sim\operatorname{Exp}(1)$, we have $\operatorname{Var}(S_{\tilde{\mu}_*})=p_2(\tilde{\mu}_*)=1>0$, so $S_{\tilde{\mu}_*}+tE$ is nondegenerate for every $t\in\R$, and hence
+\[
+Q_{\mu_*}'''(t) = Q_{\tilde{\mu}_*}'''(t) = \frac{1}{(2k-4)!}\,\E\!\left[E^3(S_{\tilde{\mu}_*}+tE)^{2k-4}\right] > 0 \qquad (\forall t\in\R,\; k\ge 2).
+\]
+Consequently, $G_{\mu_*}'(t) = \Phi_{\mu_*}(t)$ has at most three real zeros $t_1 < t_2 < t_3$, with $\Phi_{\mu_*}$ transitioning $- \to + \to - \to +$, so $G_{\mu_*}(s)$ has at most \emph{two} local (and hence global) minima on $\R$, namely $t_1$ and $t_3$ ($t_2$ is a strict local maximum). Therefore $\supp(\mu_*)$ consists of at most two points: $\mu_* = \alpha\delta_u + \beta\delta_{-v}$ with $\alpha,\beta\ge 0$, $\alpha+\beta=n$, and $\alpha u^2 + \beta v^2 = 1$. By Theorem~\ref{thm:two_value_mono} (including the exact boundary bound $\mathcal{M}(n,0)>m_{\mathrm{cont}}(n,2k)$), $\mathcal{M}(\alpha,n-\alpha)$ is strictly minimized at $\alpha=\beta=n/2$, uniquely yielding $\mu^* = \frac{n}{2}\delta_{1/\sqrt{n}} + \frac{n}{2}\delta_{-1/\sqrt{n}}$ and $\mathcal{H}_{2k}(\mu^*)=m_{\mathrm{cont}}(n,2k)$.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig1_continuous_relaxation_and_interlacing.pdf}
+\caption{(a) Continuous-measure two-value minimum $\mathcal{M}(\alpha,5-\alpha)$ for $n=5, 2k=4$, attaining its unique global minimum $7/40$ at $\alpha=5/2$ with strictly positive Envelope Integral derivative $\mathcal{M}'(\alpha)=\int_{-v}^u\Phi(t)\,dt>0$ on $(5/2,5)$, forcing the integer global minimum at $(3,2)$. (b) Optimal odd-$n$ asymmetry ratio $t_*(r,k)=v/u$ versus odd dimension $n=2r+1$ for $2k\in\{4,6,8,12\}$, lying strictly inside $(1,(r+1)/r)$ with $t_*(1,2)=2^{2/3}$.}
+\label{fig:1}
+\end{figure}
+
+\section{Exact Spherical Hessian Law (Proof of Theorem~\ref{thm:hessian})}\label{sec:hessian}
+
+\begin{proof}[Proof of Theorem~\ref{thm:hessian}]
+(1) From $\frac{\partial H_a}{\partial a_i} = \frac{x}{1-a_i x}H_a(x)$, we have $\frac{\partial h_{2k}}{\partial a_i} = Q_a(a_i)$, where $Q_a(t) := [x^{2k-1}]\frac{H_a(x)}{1-tx} = \frac{1}{(2k-1)!}\E[(S_a+tE)^{2k-1}]$. Stationarity on $S^{n-1}$ gives $\Phi(a_i)=Q_a(a_i)-\lambda a_i=0$ for all $i=1,\dots,n$, with $\lambda = \sum_i a_i \partial_i h_{2k}(a) = 2k\,h_{2k}(a)>0$ by Euler's theorem. Since $Q_a'''(t) = \frac{1}{(2k-4)!}\E[E^3(S_a+tE)^{2k-4}] > 0$ on $\R$, Rolle's theorem implies that $\Phi$ has at most three real roots $t_1 < t_2 < t_3$. Since $\Phi(t) = t^{2k-1} + O(t^{2k-2}) \to \pm\infty$ as $t\to\pm\infty$, when three distinct roots exist we must have $\delta_1 = \Phi'(t_1) > 0$, $\delta_2 = \Phi'(t_2) < 0$, and $\delta_3 = \Phi'(t_3) > 0$.
+
+(2) Differentiating $\frac{\partial H_a}{\partial a_i} = \frac{x}{1-a_i x}H_a(x)$ a second time yields
+\begin{align*}
+\frac{\partial^2 H_a}{\partial a_i^2} &= \frac{2x^2}{(1-a_i x)^2}\,H_a(x), &
+\frac{\partial^2 H_a}{\partial a_i \partial a_j} &= \frac{x^2}{(1-a_i x)(1-a_j x)}\,H_a(x) \quad (i\ne j).
+\end{align*}
+Since $Q_a'(t) = [x^{2k-2}]\frac{H_a(x)}{(1-tx)^2}$, we immediately get $\frac{\partial^2 h_{2k}}{\partial a_i^2} = 2Q_a'(a_i)$, and $\frac{\partial^2 h_{2k}}{\partial a_i\partial a_j} = Q_a'(a_i)$ whenever $i\ne j$ and $a_i=a_j$. For $a_i\ne a_j$, the partial-fraction identity
+\[
+\frac{x^2}{(1-a_i x)(1-a_j x)} = \frac{x}{a_i-a_j}\left(\frac{1}{1-a_i x} - \frac{1}{1-a_j x}\right)
+\]
+gives upon extracting $[x^{2k}]$:
+\[
+\frac{\partial^2 h_{2k}}{\partial a_i \partial a_j} = \frac{Q_a(a_i) - Q_a(a_j)}{a_i - a_j} = \frac{\lambda a_i - \lambda a_j}{a_i - a_j} = \lambda.
+\]
+Writing $\delta_\alpha = Q_a'(t_\alpha)-\lambda$ on each level block of size $n_\alpha$, the Lagrangian Hessian $L = \nabla^2 h_{2k}(a)-\lambda I_n$ has entry $\lambda$ between distinct blocks, $\lambda+\delta_\alpha$ off-diagonal within block $\alpha$, and $\lambda+2\delta_\alpha$ on the diagonal of block $\alpha$; this is precisely~\eqref{eq:hessian_exact}.
+
+(3) If $n_2\ge 2$ with $a_i=a_j=t_2$ ($i\ne j$), then $v = e_i - e_j \in a^\perp$ satisfies $v^\top L v = 2\delta_2 < 0$, impossible at a local minimum. Hence $n_2\le 1$. Now suppose $m=3$ and $n_2=1$. On the orthogonal complement of the $3$-dimensional block-constant subspace $\mathcal{B}:=\operatorname{span}(e^{(1)},e^{(2)},e^{(3)})$, every eigenvector of $L$ is a within-block contrast in block $1$ or $3$ with strictly positive eigenvalue $\delta_1>0$ or $\delta_3>0$. On $\mathcal{B}$, writing $v = \sum_{\alpha=1}^3 c_\alpha e^{(\alpha)}$ and $y_\alpha := n_\alpha c_\alpha$, we have
+\[
+v^\top L v = y^\top A y, \qquad A := \lambda\,\one_3\one_3^\top + \diag(d_1,d_2,d_3), \qquad d_\alpha := \frac{n_\alpha+1}{n_\alpha}\delta_\alpha.
+\]
+Here $d_1>0$, $d_2 = 2\delta_2 < 0$, and $d_3>0$, so $\diag(d_1,d_2,d_3)$ has inertia $(2,1,0)$ and the rank-$1$ update $A$ has at most one negative eigenvalue. Moreover, by Euler's homogeneity theorem for the degree-$2k$ polynomial $h_{2k}$, $L a = (\nabla^2 h_{2k}(a)-\lambda I)a = (2k-2)\lambda a$, so $a\in\mathcal{B}$ is an exact eigenvector of $L|_{\mathcal{B}}$ with strictly positive eigenvalue $(2k-2)\lambda > 0$. Therefore $L|_{\mathcal{B}\cap a^\perp}$ has a negative eigenvalue (and hence $L|_{a^\perp}$ has exact Morse index $1$) if and only if $A$ has a negative eigenvalue, i.e., $\det(A) < 0$. By the matrix determinant lemma,
+\[
+\det(A) = d_1 d_2 d_3\left(1 + \lambda\sum_{\alpha=1}^3 \frac{1}{d_\alpha}\right).
+\]
+Since $d_1 d_2 d_3 < 0$, $\det(A) < 0 \iff 1 + \lambda\sum_{\alpha=1}^3 \frac{1}{d_\alpha} > 0$, which is~\eqref{eq:det_fac}. Finally, writing $L a = (2k-2)\lambda a$ in block coordinates gives $\lambda S_1 + (n_\alpha+1)\delta_\alpha t_\alpha = (2k-2)\lambda t_\alpha$ for $\alpha=1,2,3$, whence $u_\alpha := (n_\alpha+1)\delta_\alpha/\lambda = (2k-2) - S_1/t_\alpha$ whenever $t_\alpha\ne 0$.
+
+(4) Let $a=(t_1^r, t_2, t_3^r)\in S^{2r}$ be any $3$-value critical point of type $(r,1,r)$ with $t_1<t_2<t_3$, and by $a\mapsto -a$ symmetry assume $S_1 = r(t_1+t_3)+t_2 \ge 0$. From $\big((2k-2)\lambda - 2\delta_2\big)t_2 = \lambda S_1$ and $\delta_2<0$, $t_2$ has the same sign as $S_1$, so $t_2\ge 0$ (with $t_2=0\iff S_1=0$). Also $t_1$ cannot be positive (else $0<t_1<t_2$ gives $S_1/t_1 > S_1/t_2 > 2k-2 \implies u_1<0$, contradicting $\delta_1>0$) nor zero (if $S_1>0$), so $t_1=-a<0 \le b=t_2 < c=t_3$ with $a,c>0$, $b\ge 0$.
+\begin{itemize}\setlength\itemsep{1pt}
+\item \emph{Case $c\le a$:} Then $S_1 = b + r(c-a) \le b$. If $b>0$, then $S_1/b \le 1 < 2 \le 2k-2$, giving $u_2 = (2k-2) - S_1/b > 0$, contradicting $\delta_2<0$. Hence $b=0$, forcing $0\le S_1 = r(c-a)\le 0$, so $c=a=1/\sqrt{2r}$ and $a=a^{(0)}$.
+\item \emph{Case $c>a$:} The stationarity conditions $Q_a(c)=\lambda c$ and $Q_a(-a)=-\lambda a$ force $a Q_a(c) + c Q_a(-a) = 0$. However,
+\[
+\frac{a}{1-cx} + \frac{c}{1+ax} = \frac{(a+c)(1-(c-a)x)}{(1-cx)(1+ax)} = (a+c)\left(1 + \frac{ac x^2}{1 - (c-a)x - ac x^2}\right).
+\]
+Multiplying by $H_a(x) = (1-bx)^{-1}(1-(c-a)x-ac x^2)^{-r}$ and extracting $[x^{2k-1}]$ gives
+\begin{align*}
+\frac{a\,Q_a(c) + c\,Q_a(-a)}{a+c}
+&= [x^{2k-1}]\!\left(\frac{1}{(1-bx)(1-(c-a)x-ac x^2)^r}\right. \\
+&\qquad\qquad \left.+\,\frac{ac x^2}{(1-bx)(1-(c-a)x-ac x^2)^{r+1}}\right) > 0,
+\end{align*}
+because $b\ge 0$, $c-a>0$, and $ac>0$ make every series coefficient nonnegative and the $[x^{2k-1}]$ coefficient strictly positive---a contradiction.
+\end{itemize}
+Thus $a^{(0)}=\frac{1}{\sqrt{2r}}(1^r,0,(-1)^r)$ is the unique $(r,1,r)$ critical point. At $a^{(0)}$, $S_1=0$ gives $u_1=u_3=2k-2$ (so $\lambda/\delta_1=\lambda/\delta_3=(r+1)/(2k-2)$), while $Q'(0) = h_{2k-2}(a^{(0)}) = \frac{1}{(2r)^{k-1}}\binom{r+k-2}{k-1}$ and $\lambda = 2k\,h_{2k}(a^{(0)}) = \frac{2k}{(2r)^k}\binom{r+k-1}{k}$ yield $Q'(0)/\lambda = \frac{r}{r+k-1}$, whence $\delta_2/\lambda = -\frac{k-1}{r+k-1}$ and $u_2 = -\frac{2k-2}{r+k-1}$. Substituting into~\eqref{eq:det_fac} gives
+\[
+\mathrm{det\_fac}(r,1,r) = 1 + \frac{2r}{2k-2} - \frac{r+k-1}{2k-2} = \frac{1}{2} + \frac{r}{2k-2} > \frac{1}{2},
+\]
+and $\lambda(\delta_1^{-1}+\delta_2^{-1}+\delta_3^{-1}) = \frac{r+1}{k-1} - \frac{r+k-1}{k-1} = -\frac{k-2}{k-1}$.
+\end{proof}
+
+\section{Complete Resolution of \texorpdfstring{$n=3$}{n=3} (All \texorpdfstring{$k\ge 2$}{k>=2}) and Degree \texorpdfstring{$2k=4$}{2k=4} (All Odd \texorpdfstring{$n$}{n})}\label{sec:odd_res}
+
+\begin{proof}[Proof of Theorem~\ref{thm:odd_resolution}]
+(1) In dimension $n=3$, the only partition of $3$ into three positive integers is $(1,1,1)$. By Theorem~\ref{thm:hessian}(4) with $r=1$, the unique $3$-value critical point on $S^2$ is $(-1/\sqrt{2},0,1/\sqrt{2})$ and it has Morse index $1$ ($\mathrm{det\_fac} = \frac{1}{2}+\frac{1}{2k-2}>\frac{1}{2}$) for every $k\ge 2$. Therefore every global minimizer of $h_{2k}$ on $S^2$ takes at most two distinct values. Since $(1,1,1)/\sqrt{3}$ has $h_{2k} = \frac{1}{3^k}\binom{2k+2}{2k} > \mathcal{M}(2,1)$ (as flipping one sign strictly decreases $h_{2k}$), every global minimizer is of type $(2,1)$ up to $S_3$ and $\pm$, solving $F'(\theta)=0$ with $t_*=v/u\in(1,2)$ by Lemma~\ref{lem:v_gt_u} and Theorem~\ref{thm:two_value_mono}.
+
+(2) Fix degree $2k=4$ and any dimension $n\ge 3$. For any $3$-value critical point $a$ of multiplicity type $(n_1,1,n_3)$ on $S^{n-1}$, $\Phi(t) = Q_a(t) - \lambda t = t^3 + h_1 t^2 + (h_2-\lambda)t + h_3$ is a monic \emph{cubic} polynomial with three distinct real roots $t_1 < t_2 < t_3$. By Euler's partial-fraction identity for any cubic,
+\begin{align*}
+\frac{1}{\delta_1} + \frac{1}{\delta_2} + \frac{1}{\delta_3}
+&= \frac{1}{(t_1-t_2)(t_1-t_3)} + \frac{1}{(t_2-t_1)(t_2-t_3)} + \frac{1}{(t_3-t_1)(t_3-t_2)} \\
+&= \frac{(t_3-t_2)-(t_3-t_1)+(t_2-t_1)}{(t_2-t_1)(t_3-t_1)(t_3-t_2)} = 0.
+\end{align*}
+Since $n_1\ge 1$ and $n_3\ge 1$, we have $\frac{n_1}{n_1+1}\ge \frac{1}{2}$ and $\frac{n_3}{n_3+1}\ge \frac{1}{2}$, while $\delta_1,\delta_3>0>\delta_2$ and $\lambda>0$. Hence~\eqref{eq:det_fac} obeys
+\[
+\mathrm{det\_fac} = 1 + \frac{n_1}{n_1+1}\frac{\lambda}{\delta_1} + \frac{1}{2}\frac{\lambda}{\delta_2} + \frac{n_3}{n_3+1}\frac{\lambda}{\delta_3} \ge 1 + \frac{\lambda}{2}\left(\frac{1}{\delta_1}+\frac{1}{\delta_2}+\frac{1}{\delta_3}\right) = 1 > 0.
+\]
+Thus \emph{no} $3$-value critical point of $h_4$ on $S^{n-1}$ is a local minimum in any dimension $n\ge 3$. By Theorem~\ref{thm:two_value_mono}, for every odd $n=2r+1$, the global minimum $m(2r+1,4)$ is attained uniquely among all two-value splits at $(r+1,r)$. Computing the derivative of $f_r(t) = h_4(1^{r+1},(-t)^r)/(r+1+rt^2)^2$ directly gives
+\[
+f_r'(t) = \frac{r(r+1)(r+2)(t+1)\,P_{r,2}(t)}{6\,(r+1+rt^2)^3},
+\]
+where shifting $t = 1+s$ yields $P_{r,2}(1+s) = r(r+1)s^3 + 3(r+1)s^2 + 6rs - 6$. Because all coefficients of $s, s^2, s^3$ are strictly positive, $s\mapsto P_{r,2}(1+s)$ is strictly increasing on $[0,\infty)$ with $P_{r,2}(1) = -6 < 0$ and $P_{r,2}(1+1/r) = \frac{4(r+1)}{r^2} > 0$, establishing uniqueness of the minimizer $s_*\in(0,1/r)$.
+
+At $r=1$ ($n=3$), $P_{1,2}(t) = 2(t^3-4)$, so $t_* = 2^{2/3}$. Setting $x:=2^{1/3}$ ($x^3=2$), we have $t_* = x^2$, $2+t_*^2 = 2(x+1)$, and $h_4(1,1,-t_*) = t_*^4 - 2t_*^3 + 3t_*^2 - 4t_* + 5 = 3(x^4-1) = 3(2x-1)$ (using $t_*^4=4t_*$ and $t_*^3=4$). Since $(x+1)(x^2-x+1)=x^3+1=3$, substituting $\frac{3}{x+1}=x^2-x+1$ gives
+\[
+m(3,4) = \frac{3(2x-1)}{4(x+1)^2} = \frac{(x^2-x+1)^2(2x-1)}{12} = \frac{(x^2-1)(2x-1)}{4} = \frac{5 - 2x - x^2}{4}.
+\]
+Setting $y:=2x+x^2 = 5 - 4m(3,4)$, direct expansion gives $y^3 - 12y - 20 = (x^3-2)(x^3+6x^2+12x+10)=0$, whence $M=4m(3,4)$ satisfies $M^3-15M^2+63M-45=0$.
+
+(3) Consider the unbalanced two-value split $(p,1)$ with $n=p+1\ge 3$ at $2k=4$ and $t=v/u>0$. Expanding $\widetilde{H}(x)=(1-x)^{-(p+1)}(1+tx)^{-2}$ yields the critical-point cubic
+\[
+C_p(t) := \widetilde{h}_3 + (t-1)\widetilde{h}_2 = -t^3 + (p-2)t^2 - \frac{(p+1)(p-2)}{2}\,t + \frac{p(p+1)(p+2)}{6}.
+\]
+Its derivative $C_p'(t) = -3t^2 + 2(p-2)t - \frac{(p+1)(p-2)}{2}$ has discriminant $-2(p-2)(p+7)\le 0$ for all $p\ge 2$, so $C_p$ is strictly decreasing on $(0,\infty)$ with $C_p(0)>0$ and $\lim_{t\to\infty}C_p(t)=-\infty$, giving a unique positive critical ratio $t_*(p)>0$. By the Euler identity in Theorem~\ref{thm:hessian}(3) ($S_1=(p-t)u$, $2k-2=2$),
+\[
+\frac{(p+1)\delta_u}{\lambda} = 2 - \frac{S_1}{u} = t_*(p) - (p-2), \qquad \frac{2\delta_{-v}}{\lambda} = 2 - \frac{S_1}{-v} = 1 + \frac{p}{t_*(p)} > 0.
+\]
+Evaluating $C_p$ at the threshold $t = p-2$ gives the exact factorization
+\[
+C_p(p-2) = -\frac{(p+1)(p-2)^2}{2} + \frac{p(p+1)(p+2)}{6} = -\frac{(p+1)(p-1)(p-6)}{3}.
+\]
+Since $C_p$ is strictly decreasing on $(0,\infty)$:
+\begin{itemize}\setlength\itemsep{1pt}
+\item For $p\in\{2,3,4,5\}$ ($3\le n\le 6$), $C_p(p-2)>0$, so $t_*(p)>p-2$, giving $\delta_u>0$ and $\delta_{-v}>0$; by~\eqref{eq:hessian_exact}, $L=\lambda\one\one^\top+\delta_u(I_p+\one_p\one_p^\top)\oplus 2\delta_{-v}\succ 0$, so $(p,1)$ is a strict local minimum.
+\item For $p=6$ ($n=7$), $C_6(4)=0$, giving $t_*(6)=4$ ($u=1/\sqrt{22}$, $v=4/\sqrt{22}$), $(1-x)^{-6}(1+4x)^{-1}$ has $h_0=1, h_1=2, h_2=13, h_3=4, h_4=110$, so $h_4(u^6,-v)=110/22^2=5/22$, $\lambda=10/11$, and $\delta_u=0$ (exact transcritical bifurcation where the $(1,1,n-2)$ saddle collides with $(n-1,1)$ and annihilates).
+\item For all $p\ge 7$ ($n\ge 8$), $C_p(p-2)<0$, so $t_*(p)<p-2$ and $\delta_u<0$; every within-block contrast $w=e_i-e_j\in a^\perp$ ($1\le i<j\le p$) gives $w^\top L w=2\delta_u<0$, so $(p,1)$ is a strict saddle of Morse index at least $p-1\ge 6$ (Figure~\ref{fig:2}(a)).
+\end{itemize}
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig2_bifurcation_and_parity_defect.pdf}
+\caption{(a) Exact transcritical bifurcation of the unbalanced $(n-1,1)$ branch at $2k=4$: $\delta_u$ crosses zero at $n=7$ ($t_*=4, h_4=5/22$), where the $(1,1,n-2)$ saddle collides with $(n-1,1)$ and annihilates. (b) Convergence of $n^3(\mathcal{M}(r+1,r)/m_{\mathrm{cont}}(2r+1,2k)-1)$ to the exact universal horizontal asymptotes $\frac{20k(k-1)}{9}$ for $k=2,3,4,5$.}
+\label{fig:2}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Exact certified odd-$n$ Hunter minima $m(2r+1,2k)$ versus the continuous lower bound $m_{\mathrm{cont}}(2r+1,2k) = \frac{1}{n^k}\binom{n/2+k-1}{k}$ and even neighbors $m(2r+2,2k) < m_{\mathrm{cont}} < m(2r+1,2k) < m(2r,2k)$ (certified by pure-stdlib rational bisection in \texttt{verify/verify\_zero\_float.py}).}
+\label{tab:odd_certs}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+$(n, 2k)$ & $m(n+1,2k)$ & $m_{\mathrm{cont}}(n,2k)$ & $m(n,2k)$ (certified) & $m(n-1,2k)$ & Optimal $t_* = v/u$ \\
+\midrule
+$(3,4)$  & $3/16 = 0.18750000$ & $5/24 = 0.20833333$ & $0.2231892121$ & $1/4 = 0.25000000$ & $2^{2/3} = 1.58740105$ \\
+$(5,4)$  & $1/6 = 0.16666667$  & $7/40 = 0.17500000$ & $0.1784922631$ & $3/16 = 0.18750000$ & $1.37113433$ \\
+$(7,4)$  & $5/32 = 0.15625000$ & $9/56 = 0.16071429$ & $0.1620572470$ & $1/6 = 0.16666667$  & $1.27106917$ \\
+$(9,4)$  & $3/20 = 0.15000000$ & $11/72 = 0.15277778$ & $0.1534320462$ & $5/32 = 0.15625000$ & $1.21342848$ \\
+$(11,4)$ & $7/48 = 0.14583333$ & $13/88 = 0.14772727$ & $0.1480943651$ & $3/20 = 0.15000000$ & $1.17597134$ \\
+\midrule
+$(3,6)$  & $1/16 = 0.06250000$ & $35/432 = 0.08101852$ & $0.0919330803$ & $1/8 = 0.12500000$ & $1.42972792$ \\
+$(3,8)$  & $5/256 = 0.01953125$ & $35/1152 = 0.03038194$ & $0.0361314646$ & $1/16 = 0.06250000$ & $1.34444280$ \\
+$(3,10)$ & $3/512 = 0.00585938$ & $77/6912 = 0.01113947$ & $0.0137771087$ & $1/32 = 0.03125000$ & $1.29015500$ \\
+$(3,12)$ & $7/4096 = 0.00170898$ & $1001/248832 = 0.00402279$ & $0.0051439550$ & $1/64 = 0.01562500$ & $1.25218558$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\section{Universal Interlacing and Exact \texorpdfstring{$\frac{20k(k-1)}{9n^3}$}{20k(k-1)/(9n3)} Parity-Defect Law}\label{sec:parity}
+
+\begin{proof}[Proof of Theorem~\ref{thm:parity_defect}]
+For the strict interlacing~\eqref{eq:interlacing}:
+\begin{itemize}\setlength\itemsep{1pt}
+\item $m(2r+2,2k) < m_{\mathrm{cont}}(2r+1,2k)$ follows because $n\mapsto m_{\mathrm{cont}}(n,2k) = \frac{1}{k!}\prod_{j=0}^{k-1}(\frac{1}{2}+\frac{j}{n})$ is strictly decreasing in $n$ for $k\ge 2$;
+\item $m_{\mathrm{cont}}(2r+1,2k) < m(2r+1,2k)$ is Corollary~\ref{cor:even_and_floor};
+\item $m(2r+1,2k) < m(2r,2k)$ follows directly from Theorem~\ref{thm:hessian}(4): the zero-padded vector $a^{(0)}=\frac{1}{\sqrt{2r}}(1^r,0,(-1)^r)\in S^{2r}$ satisfies $h_{2k}(a^{(0)})=m(2r,2k)$ and is a strict Morse-index-$1$ saddle on $S^{2r}$ ($\mathrm{det\_fac}(r,1,r)=\frac{1}{2}+\frac{r}{2k-2}>0$), so there exist nearby points on $S^{2r}$ with strictly smaller $h_{2k}$. Moreover $m(2r+1,2k)\le\mathcal{M}(r+1,r)$ trivially, with equality unconditionally for $r=1$ or $k=2$ by Theorem~\ref{thm:odd_resolution}.
+\end{itemize}
+
+Now we prove the universal $O(n^{-3})$ parity-defect law~\eqref{eq:parity_law}. Fix $k\ge 2$ and set $\alpha = \frac{n}{2} + \varepsilon$, $\beta = \frac{n}{2} - \varepsilon$ with $\varepsilon = \frac{1}{2}$ (so $\alpha=r+1, \beta=r$ for $n=2r+1$). Rescale $x\mapsto \sqrt{n}\,x$ and parameterize the sphere $\alpha u^2 + \beta v^2 = 1$ around $u=v=1/\sqrt{n}$ by
+\[
+\sqrt{n}\,u = 1 - c_1\varepsilon + c_2\varepsilon^2 + O(\varepsilon^3), \qquad \sqrt{n}\,v = 1 + c_1\varepsilon + c_2\varepsilon^2 + O(\varepsilon^3),
+\]
+where the spherical constraint at $O(\varepsilon^2)$ uniquely fixes $c_2 = \frac{2c_1}{n} - \frac{c_1^2}{2}$ (and the $O(\varepsilon)$ constraint holds identically). Put $c_1 := \gamma/n$. Expanding the power sums $p_m(\varepsilon) := (\frac{n}{2}+\varepsilon)(\sqrt{n}u)^m + (\frac{n}{2}-\varepsilon)(-\sqrt{n}v)^m$ to $O(\varepsilon^2)$:
+\begin{itemize}\setlength\itemsep{1pt}
+\item For odd $m=2j-1$: $p_{2j-1}(\varepsilon) = \big(2 - (2j-1)\gamma\big)\varepsilon + O(\varepsilon^3)$, whence
+\[
+L_1(x) := \sum_{j=1}^{\infty} \left(\frac{2}{2j-1} - \gamma\right) x^{2j-1}.
+\]
+\item For even $m=2j$: the $O(\varepsilon^2)$ term of $\frac{n}{2}\big((\sqrt{n}u)^{2j} + (\sqrt{n}v)^{2j}\big)$ equals $\frac{j}{n}\big((2j-2)\gamma^2 + 4\gamma\big)$, while the cross term $\varepsilon\big((\sqrt{n}u)^{2j} - (\sqrt{n}v)^{2j}\big)$ contributes $-\frac{4j\gamma}{n}\varepsilon^2$. The $\pm 4j\gamma/n$ terms cancel identically, leaving
+\[
+p_{2j}(\varepsilon) = n + \frac{2j(j-1)\gamma^2}{n}\,\varepsilon^2 + O(\varepsilon^4), \qquad L_2(x) := \frac{\gamma^2}{n}\sum_{j=2}^{\infty}(j-1)\,x^{2j}.
+\]
+\end{itemize}
+Therefore, with $H_0(x) := (1-x^2)^{-n/2} = \sum_{r=0}^\infty \binom{n/2+r-1}{r}x^{2r}$,
+\[
+\frac{[x^{2k}]H(x)}{[x^{2k}]H_0(x)} = 1 + \frac{\varepsilon^2}{h_{2k}^{(0)}}\,[x^{2k}]\!\left(H_0(x)\left(L_2(x) + \frac{1}{2}L_1(x)^2\right)\right) + O(\varepsilon^4 n^{-4}).
+\]
+Using the exact binomial ratio $\frac{[x^{2k-2r}]H_0}{[x^{2k}]H_0} = \frac{2^r k!/(k-r)!}{n^r}\big(1+O(n^{-1})\big)$:
+\begin{enumerate}\setlength\itemsep{1pt}
+\item The $x^2$ term of $\frac{1}{2}L_1(x)^2$ is $\frac{1}{2}(2-\gamma)^2 x^2$, contributing $\frac{k(2-\gamma)^2}{n}\varepsilon^2$. Minimizing over $\gamma$ forces $\gamma = 2 + \frac{\delta}{n} + O(n^{-2})$.
+\item Substituting $\gamma = 2 + \delta/n$, all remaining terms of order $O(n^{-3})$ arise from:
+  (i) $[x^2]\frac{1}{2}L_1^2 = \frac{\delta^2}{2n^2}$, contributing $\frac{k\delta^2}{n^3}$;
+  (ii) $[x^4]\frac{1}{2}L_1^2 = (2-\gamma)(\frac{2}{3}-\gamma) = \frac{4\delta}{3n} + O(n^{-2})$, contributing $\frac{16k(k-1)\delta}{3n^3}$;
+  (iii) $[x^4]L_2 = \frac{\gamma^2}{n} = \frac{4}{n} + O(n^{-2})$, contributing $\frac{16k(k-1)}{n^3}$;
+  (iv) $[x^6]\frac{1}{2}L_1^2 = \frac{1}{2}(\frac{2}{3}-2)^2 + O(n^{-1}) = \frac{8}{9}+O(n^{-1})$, contributing $\frac{64k(k-1)(k-2)}{9n^3}$.
+  Every higher term ($x^6$ in $L_2$, $x^{\ge 8}$ in $L_1^2$) is $O(n^{-4})$.
+\end{enumerate}
+Summing these four contributions, the $O(\varepsilon^2 n^{-3})$ coefficient is the strictly convex quadratic
+\[
+Q_k(\delta) = k\delta^2 + \frac{16}{3}k(k-1)\delta + 16k(k-1) + \frac{64}{9}k(k-1)(k-2),
+\]
+whose unique minimum occurs at $\delta_* = -\frac{8}{3}(k-1)$ with value
+\[
+Q_k(\delta_*) = k(k-1)\!\left[16 + \frac{64}{9}(k-2) - \frac{64}{9}(k-1)\right] = \frac{80}{9}\,k(k-1).
+\]
+Crucially, the $k^3$ terms cancel identically. Setting $\varepsilon = \frac{1}{2}$ ($\varepsilon^2 = \frac{1}{4}$) and noting that $t_* = v/u = \frac{1+c_1/2+O(n^{-2})}{1-c_1/2+O(n^{-2})} = 1 + \frac{2}{n} + O(n^{-2})$ yields~\eqref{eq:parity_law}. Moreover, for fixed small $k$, the exact finite-$n$ curvature $\frac{1}{4}\frac{\mathcal{M}''(n/2)}{\mathcal{M}(n/2)}$ is a closed rational function of $n$: e.g.,
+\[
+k=2:\;\frac{8(5n+12)}{9n(n+2)^3}, \qquad k=3:\;\frac{8(125n^3+1190n^2+3648n+3680)}{75n(n+2)^2(n+4)^3},
+\]
+whose leading $n\to\infty$ terms are $\frac{40}{9n^3}$ and $\frac{40}{3n^3}$, matching $\frac{20k(k-1)}{9n^3}$ identically.
+\end{proof}
+
+\section{Open Conjecture and Reproducibility}\label{sec:open}
+
+Theorem~\ref{thm:hessian} and Theorem~\ref{thm:two_value_mono} reduce the complete resolution of Hunter's spherical minimization problem for \emph{all} odd dimensions $n=2r+1\ge 5$ and \emph{all} even degrees $2k\ge 6$ to a single explicit spectral inequality:
+
+\begin{conjecture}[Asymmetric Three-Value Saddle Conjecture for $k\ge 3$]\label{conj:3val}
+For every $n\ge 4$, every $k\ge 3$, and every asymmetric $3$-value critical point $a=(t_1^{n_1},t_2,t_3^{n_3})\in S^{n-1}$ ($n_1\ne n_3$, $t_1<t_2<t_3$), the Hessian determinant factor~\eqref{eq:det_fac} satisfies $\mathrm{det\_fac} > 0$ (equivalently, Morse index equals $1$).
+\end{conjecture}
+
+Extensive numerical verification across $n\le 26$ and $2k\le 20$ strongly supports Conjecture~\ref{conj:3val} via two sharper phenomena: (i) the single parameter-free test vector $v_D := \one - (n+2k-2)e_0$ (which is exact at every symmetric $(r,1,r)$ point) yields $v_D^\top L v_D < 0$ on every tested asymmetric $(n_1,1,n_3)$ critical point; and (ii) the real-root residue sum satisfies $\lambda(\delta_1^{-1}+\delta_2^{-1}+\delta_3^{-1}) \ge -\frac{k-2}{k-1} > -1$ (whereas $>-2$ suffices for $\mathrm{det\_fac}>0$). Proving Conjecture~\ref{conj:3val} immediately upgrades Theorem~\ref{thm:odd_resolution} to all odd $n\ge 3$ and all $k\ge 2$.
+
+\paragraph{Verification artifacts.}
+The companion MIT repository \url{https://github.com/lluiseriksson/hunter-conjecture-continuous-measure-odd-n} provides three independent verification layers:
+\begin{enumerate}\setlength\itemsep{1pt}
+\item \texttt{lean/HunterOddResolution.lean} and \texttt{lean/AuditAxiomsHunter.lean}: standalone \texttt{Init}-only Lean~4.36.0 (\texttt{-DwarningAsError=true}), 20/20 theorems, 13 literally zero-axiom, 6 \texttt{[propext]}, 1 \texttt{[propext, Quot.sound]}, 0~\texttt{Classical.choice}, 0~\texttt{sorryAx}.
+\item \texttt{verify/verify\_zero\_float.py}: AST-audited pure-stdlib exact-$\Q$ verifier (0~float literals, 0~\texttt{ast.Div}, 5/5~suites, 1,540 Beta--Gamma Stein polynomial checks for $k=2..8$, 30~exact $(r,1,r)$ Hessian matrix checks, exact $n=7$ bifurcation check, exact rational bisection certificates for Table~\ref{tab:odd_certs}, and exact $\Q$-series parity-defect checks for $k=2..6$), with deterministic digest
+\begin{center}
+\footnotesize\texttt{MASTER\_SHA256 = 18f15f2fb7415455873015b1d20ec7fe2fa7731a5a637049f9684328fd353786}
+\end{center}
+\item \texttt{tests/test\_c34.py} and \texttt{scripts/generate\_figures.py}: 6/6 \texttt{pytest} checks and deterministic STIX 300-DPI figure generation.
+\end{enumerate}
+
+\begin{thebibliography}{9}
+\bibitem{Hunter1977}
+D.~B.~Hunter, \emph{The positive-definiteness of the complete symmetric functions of even order}, Math.\ Proc.\ Cambridge Philos.\ Soc.\ \textbf{82} (1977), 255--258.
+\bibitem{Baston1978}
+V.~J.~Baston, \emph{Extreme values of the complete symmetric functions of even order}, Math.\ Proc.\ Cambridge Philos.\ Soc.\ \textbf{84} (1978), 493--495.
+\bibitem{Tao2017}
+T.~Tao, \emph{Schur convexity of complete homogeneous symmetric polynomials}, Blog post (2017), \url{https://terrytao.wordpress.com/2017/08/06/}.
+\bibitem{BrazitikosPandis2025}
+S.~Brazitikos and C.~Pandis, \emph{Sharp inequalities for symmetric polynomials, Hunter's conjecture, and moments of exponential random variables}, preprint (2025), \texttt{arXiv:2512.12254}.
+\end{thebibliography}
+
+\end{document}
