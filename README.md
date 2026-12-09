@@ -1,4 +1,4 @@
-# Continuous-Measure Variational Resolution of Hunter's Conjecture, Exact Odd-Dimension Spherical Minima ($n=3$ and Degree $4$), and the Universal $\frac{20k(k-1)}{9n^3}$ Parity-Defect Law
+# Continuous-Measure Variational Framework for Hunter's Conjecture, Exact Odd-Dimension Spherical Minima ($n=3$ and Degree $4$), and the Universal $\frac{20k(k-1)}{9n^3}$ Parity-Defect Law
 
 [![CI](https://github.com/lluiseriksson/hunter-conjecture-continuous-measure-odd-n/actions/workflows/ci.yml/badge.svg)](https://github.com/lluiseriksson/hunter-conjecture-continuous-measure-odd-n/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
